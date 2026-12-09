@@ -30,7 +30,18 @@ void *req_thread(void *data){
   char *request; // We need to be able to free the full request data, so we get this
   struct jnet_request_data req_data = jnet_read_request(conn_fd, &request);
 
-  if(req_data.verb){
+  // The parser can stop after the verb (e.g. `GET garbage HTTP/1.1`), leaving
+  // path NULL. Everything downstream assumes a path, so reject those requests.
+  if(req_data.verb && !req_data.path){
+    const char *bad_request =
+      "HTTP/1.1 400 Bad Request\r\n"
+      "Server: Jorge/0.2\r\n"
+      "Content-Length: 0\r\n"
+      "Connection: close\r\n\r\n";
+    size_t len = strlen(bad_request);
+    jnet_send_all(conn_fd, (char *)bad_request, &len, 1);
+  }
+  else if(req_data.verb){
     printf("%s %s through http/1.%c\n", req_data.verb, req_data.path, req_data.version);
 
     jnet_request_header *walker = req_data.header;
