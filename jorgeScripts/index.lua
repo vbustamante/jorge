@@ -1,6 +1,6 @@
 local header = [[
 HTTP/1.1 200 OK
-Server: Jorge/0.2
+Server: $server
 Content-Length: $bodyLen
 Content-Type: text/html
 
@@ -85,7 +85,7 @@ local body = [[
 local bodyLen = echo(body)
 
 
-local header = header:gsub('\n', '\r\n'):gsub('$bodyLen', bodyLen)
+local header = header:gsub('\n', '\r\n'):gsub('$bodyLen', bodyLen):gsub('$server', SERVER)
 local headerLen = setHeader(header)
 
 -- print("Lua - "..bodyLen+headerLen.." bytes sent, H:"..headerLen.." & B:"..bodyLen)
