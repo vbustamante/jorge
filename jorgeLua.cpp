@@ -241,14 +241,19 @@ int jluaf_echo(lua_State* L){
   int args = lua_gettop(L);
 
   for(int i=1; i<=args; i++){
-    
+
+    // luaL_checkstring raises a Lua error for anything that isn't a string or
+    // number (lua_tostring would return NULL and strdup(NULL) segfaults).
+    // Checked before malloc so the error's longjmp can't leak the node.
+    const char *chunk = luaL_checkstring(L, i);
+
     struct jlua_response_body_node *response_body_end;
-    
-    response_body_end = 
+
+    response_body_end =
       (struct jlua_response_body_node*) malloc(sizeof(*response_body_end)+1);
-    
+
     response_body_end->next = NULL;
-    response_body_end->data = strdup(lua_tostring(L, i));
+    response_body_end->data = strdup(chunk);
     size_t body_bytes = strlen(response_body_end->data);
     jData.response_body_length += body_bytes;
 
@@ -273,8 +278,12 @@ int jluaf_echo(lua_State* L){
 // The list will be unrolled, sent and freed at the end of the request processing
 int jluaf_setHeader(lua_State* L){
 
+  // Raises a Lua error on non-string args instead of strdup(NULL) segfaulting.
+  // Checked first so a bad call keeps the previously set header.
+  const char *header = luaL_checkstring(L, 1);
+
   if(jData.response_header) free(jData.response_header);
-  jData.response_header = strdup(lua_tostring(L, 1));
+  jData.response_header = strdup(header);
 
   lua_pushnumber(L, strlen(jData.response_header));
   return 1;
