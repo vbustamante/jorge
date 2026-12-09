@@ -1,6 +1,6 @@
 local header = [[
 HTTP/1.0 $httpCode $httpStatus
-Server: Jorge/0.2
+Server: $server
 Content-Length: 0
 Content-Type: text/html
 
@@ -38,6 +38,6 @@ else
     end
 end
 
-local header = header:gsub('\n', '\r\n')
+local header = header:gsub('\n', '\r\n'):gsub('$server', SERVER)
 setHeader(header)
 
