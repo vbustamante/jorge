@@ -4,6 +4,10 @@
 #include <sys/socket.h>
 #include <arpa/inet.h>
 
+#define JORGE_VERSION       "0.2"
+// Full `Server:` header line, CRLF-terminated, for responses built in C.
+#define JNET_SERVER_HEADER  "Server: Jorge/" JORGE_VERSION "\r\n"
+
 #define JNET_REQ_BUFF_SIZE  1024
 #define JNET_RECV_TIMEOUT   20
 #define JNET_RECV_TIMEEXTRA .001

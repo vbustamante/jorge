@@ -35,7 +35,7 @@ void *req_thread(void *data){
   if(req_data.verb && !req_data.path){
     const char *bad_request =
       "HTTP/1.1 400 Bad Request\r\n"
-      "Server: Jorge/0.2\r\n"
+      JNET_SERVER_HEADER
       "Content-Length: 0\r\n"
       "Connection: close\r\n\r\n";
     size_t len = strlen(bad_request);
