@@ -113,6 +113,9 @@ void jlua_interpret(int conn_fd, struct jnet_request_data request){
   lua_setglobal( L, "VERB");
   lua_pushstring( L, request.body);
   lua_setglobal( L, "BODY");
+  // Value for the `Server:` response header, so scripts don't hardcode the version
+  lua_pushstring( L, "Jorge/" JORGE_VERSION);
+  lua_setglobal( L, "SERVER");
 
   // Load Script
   bool scriptError = false;

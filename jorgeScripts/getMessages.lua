@@ -1,6 +1,6 @@
 local header = [[
 HTTP/1.0 $httpCode $httpStatus
-Server: Jorge/0.2
+Server: $server
 Content-Length: $bodyLen
 Content-Type: application/json
 
@@ -52,7 +52,7 @@ else
   header = header:gsub('$httpCode', '200'):gsub('$httpStatus', 'OK')
 end
 
-header = header:gsub('\n', '\r\n'):gsub('$bodyLen', bodyLen)
+header = header:gsub('\n', '\r\n'):gsub('$bodyLen', bodyLen):gsub('$server', SERVER)
 local headerLen = setHeader(header)
 
 -- print("Lua - "..bodyLen+headerLen.." bytes sent, H:"..headerLen.." & B:"..bodyLen)

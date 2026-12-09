@@ -1,6 +1,6 @@
 local header = [[
 HTTP/1.1 404 NOT FOUND
-Server: Jorge/0.2
+Server: $server
 Content-Length: $bodyLen
 Content-Type: text/html
 
@@ -26,7 +26,7 @@ end
 
 local bodyLen = echo(body)
 
-local header = header:gsub('\n', '\r\n'):gsub('$bodyLen', bodyLen)
+local header = header:gsub('\n', '\r\n'):gsub('$bodyLen', bodyLen):gsub('$server', SERVER)
 local headerLen = setHeader(header)
 
 -- io.write('Lua - '..bodyLen+headerLen..' bytes sent, H:'..headerLen..' & B:'..bodyLen..'\n')
