@@ -143,6 +143,7 @@ int main(void){
     *conn_fd = accept(sock_fd, (struct sockaddr *)&their_addr, &sin_size);
     if (*conn_fd == -1) {
       perror("accept");
+      free(conn_fd);
       continue;
     }
  
@@ -155,7 +156,17 @@ int main(void){
     printf("%s: ", incoming_ip);
 
     pthread_t req_thread_pointer;
-    pthread_create(&req_thread_pointer, 0, req_thread, conn_fd);
+    int thread_err = pthread_create(&req_thread_pointer, 0, req_thread, conn_fd);
+    if (thread_err != 0) {
+      // Couldn't spawn a worker: drop this connection instead of leaking it.
+      fprintf(stderr, "pthread_create: %s\n", strerror(thread_err));
+      close(*conn_fd);
+      free(conn_fd);
+      continue;
+    }
+    // Nobody joins request threads, so detach them: their resources are
+    // released as soon as they finish instead of piling up as zombies.
+    pthread_detach(req_thread_pointer);
   }
 
   return 0;
