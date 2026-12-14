@@ -80,7 +80,10 @@ void jlua_setup_environment(){
 
 // This global is the way jluaf functions can interact with request data
 // This should be only accessible inside the jLua module.
-struct jlua_global_data jData;
+// Each request is handled start to finish on its own thread, so the state is
+// thread_local: a shared global let concurrent requests overwrite each other's
+// connection, header and body (and double-free them).
+static thread_local struct jlua_global_data jData;
 
 
 // The entry point to the lua module. Gets a connection and request data,
